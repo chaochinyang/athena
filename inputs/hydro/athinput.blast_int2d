@@ -7,8 +7,7 @@ configure = --prob=blast
 problem_id = BlastInt2D # problem ID: basename of output filenames
 
 <output1>
-file_type   = tab       # full-precision dump, one file per MeshBlock
-data_format = %24.16e   # full double precision for comparison with the integrals
+file_type   = hdf5      # HDF5 data dump
 variable    = prim      # variables to be output
 dt          = 0.01      # time increment between outputs
 

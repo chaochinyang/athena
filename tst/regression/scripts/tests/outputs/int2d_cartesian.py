@@ -35,7 +35,7 @@ _cases = [
 # Prepare Athena++
 def prepare(**kwargs):
     logger.debug('Running test ' + __name__)
-    athena.configure(prob='blast', coord='cartesian', **kwargs)
+    athena.configure("hdf5", "h5double", prob='blast', coord='cartesian', **kwargs)
     athena.make()
 
 

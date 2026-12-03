@@ -66,7 +66,7 @@ def prepare(**kwargs):
 # Run Athena++
 def run(**kwargs):
     for coord, (mesh, arguments) in _coords.items():
-        athena.configure(prob='blast', coord=coord, **_config_kwargs)
+        athena.configure("hdf5", "h5double", prob='blast', coord=coord, **_config_kwargs)
         athena.make()
         for suffix, refinement in _refinements:
             label = coord + '_' + suffix

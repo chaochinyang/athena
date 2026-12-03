@@ -21,7 +21,7 @@ _mesh, _arguments = int2d_curvilinear._coords[_coord]
 # Prepare Athena++
 def prepare(**kwargs):
     logger.debug('Running test ' + __name__)
-    athena.configure('mpi', prob='blast', coord=_coord, **kwargs)
+    athena.configure('mpi', "hdf5", "h5double", prob='blast', coord=_coord, **kwargs)
     athena.make()
 
 
