@@ -128,14 +128,14 @@ def check(basename, ext, mesh, coord, label):
         return False
 
     for n, filename in enumerate(datafiles):
-        pass
-        #pattern = 'bin/{}.block*.out1.{}.tab'.format(basename, number)
-        #tab_files = sorted(glob.glob(pattern))
-        #tab_time, _ = read_tab(tab_files[0])
-        #if abs(time[n] - tab_time) > 1.0e-5 * max(abs(tab_time), 1.0e-5):
-        #    logger.warning('%s %s: record %d time %g, tab dump time %g', label, ext, n,
-        #                   time[n], tab_time)
-        #    status = False
+        # Check the timestamp.
+        data = athena_read.athdf(filename, raw=True)
+        datatime = data["Time"]
+        if abs(time[n] - datatime) > _rtol * max(abs(datatime), _rtol):
+            logger.warning('%s %s: record %d time %g, tab dump time %g', label, ext, n,
+                           time[n], datatime)
+            status = False
+
         #ref, magnitude = expected_integrals(tab_files, mesh, coord, ext, xf, varnames)
         #for name in varnames:
         #    got = np.atleast_2d(getattr(out, name))[n]
