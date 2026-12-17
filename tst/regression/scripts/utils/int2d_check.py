@@ -23,7 +23,9 @@ logger = logging.getLogger('athena.int2d_check')
 
 # third dimension (0-based axis) integrated out by each file type
 _third_axis = {'int12': 2, 'int13': 1, 'int23': 0}
-_rtol = 1.0e-12
+
+# relative tolerence for comparison
+_rtol = 1e-12
 
 
 def read_tab(filename):
@@ -81,7 +83,6 @@ def cell_area(coord, third, centers, lower, upper):
         return centers[0]**2 * (np.cos(lower[1]) - np.cos(upper[1])) * width[2]
     raise ValueError('unknown coordinate system ' + coord)
 
-
 def expected_integrals(tab_files, mesh, coord, ext, xf, varnames):
     """Integrals over all MeshBlocks, binned on the faces xf of the third dimension.
 
@@ -113,11 +114,14 @@ def check(basename, ext, mesh, coord, label):
     time = np.atleast_1d(out.time)
     xf = np.asarray(out.xf)
 
+    # Function to compare two arrays
+    different = lambda a, b, mag: not np.allclose(a, b, rtol=_rtol, atol=_rtol*mag)
+
     # bin faces must lie on the uniform mesh
     xmin, xmax, _ = mesh[_third_axis[ext]]
     nbins = len(xf) - 1
     faces = xmin + (xmax - xmin) * np.arange(nbins + 1) / nbins
-    if not np.allclose(xf, faces, rtol=_rtol, atol=_rtol * abs(xmax - xmin)):
+    if different(xf, faces, abs(xmax - xmin)):
         logger.warning('%s %s: bin faces do not match the mesh', label, ext)
         status = False
 
@@ -131,7 +135,7 @@ def check(basename, ext, mesh, coord, label):
         # Check the timestamp.
         data = athena_read.athdf(filename, raw=True)
         datatime = data["Time"]
-        if abs(time[n] - datatime) > _rtol * max(abs(datatime), _rtol):
+        if different(time[n], datatime, max(abs(datatime), _rtol)):
             logger.warning('%s %s: record %d time %g, tab dump time %g', label, ext, n,
                            time[n], datatime)
             status = False
@@ -140,8 +144,7 @@ def check(basename, ext, mesh, coord, label):
         #for name in varnames:
         #    got = np.atleast_2d(getattr(out, name))[n]
         #    scale = max(magnitude[name].max(), 1.0e-300)
-        #    err = np.abs(got - ref[name]).max() / scale
-        #    if err > _rtol:
+        #    if different(got, ref[name], scale):
         #        logger.warning('%s %s: %s at t=%g differs by %.3e (relative)',
         #                       label, ext, name, time[n], err)
         #        status = False
