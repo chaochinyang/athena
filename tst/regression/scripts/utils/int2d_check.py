@@ -155,6 +155,26 @@ def check(basename, ext, mesh, coord, label):
         xnf, xt1f, xt2f = data[f"{xn}f"], data[f"{xt1}f"], data[f"{xt2}f"]
         xnv, xt1v, xt2v = data[f"{xn}v"], data[f"{xt1}v"], data[f"{xt2}v"]
 
+        # Loop over the blocks.
+        xnlen = xmax - xmin
+        nxnb = data["MeshBlockSize"][third]
+        maxlevel = data["MaxLevel"]
+        for b in range(data["NumMeshBlocks"]):
+            level = data["Levels"][b]
+            loc = data["LogicalLocations"][b][third]
+
+            # Get the coordinates.
+            xnfb, xt1fb, xt2fb = xnf[b], xt1f[b], xt2f[b]
+            xnvb, xt1vb, xt2vb = xnv[b], xt1v[b], xt2v[b]
+
+            # Compare the coordinates.
+            step = 2**(maxlevel - level) if nxnb > 1 else 1
+            start = loc * nxnb * step
+            end = (loc + 1) * nxnb * step + 1
+            if different(xf[start:end:step], xnfb, xnlen):
+                print(f"Inconsistent coordinates: level = {level}, location = {loc}")
+                status = False
+
         #for name in varnames:
         #    got = np.atleast_2d(getattr(out, name))[n]
         #    scale = max(magnitude[name].max(), 1.0e-300)
