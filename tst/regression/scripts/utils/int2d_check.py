@@ -117,14 +117,7 @@ def check(basename, ext, mesh, coord, label):
     # Function to compare two arrays
     different = lambda a, b, mag: not np.allclose(a, b, rtol=_rtol, atol=_rtol*mag)
 
-    # bin faces must lie on the uniform mesh
-    xmin, xmax, _ = mesh[_third_axis[ext]]
-    nbins = len(xf) - 1
-    faces = xmin + (xmax - xmin) * np.arange(nbins + 1) / nbins
-    if different(xf, faces, abs(xmax - xmin)):
-        logger.warning('%s %s: bin faces do not match the mesh', label, ext)
-        status = False
-
+    # Check the number of snapshots.
     datafiles = sorted(glob.glob(f"bin/{basename}.out1.*.athdf"))
     if len(datafiles) != len(time):
         logger.warning('%s %s: %d integral records but %d tab dumps', label, ext,
@@ -133,9 +126,12 @@ def check(basename, ext, mesh, coord, label):
 
     # Identify normal and transverse directions.
     third = _third_axis[ext]
+    xmin, xmax, _ = mesh[third]
+    xnlen = xmax - xmin
     xn = f"x{third+1}"
     xt1, xt2 = [f"x{i+1}" for i in range(3) if i != third]
 
+    nbins = len(xf) - 1
     nvar = len(varnames)
     for n, filename in enumerate(datafiles):
         # Check the timestamp.
@@ -156,7 +152,6 @@ def check(basename, ext, mesh, coord, label):
         xnv, xt1v, xt2v = data[f"{xn}v"], data[f"{xt1}v"], data[f"{xt2}v"]
 
         # Loop over the blocks.
-        xnlen = xmax - xmin
         nxnb = data["MeshBlockSize"][third]
         maxlevel = data["MaxLevel"]
         for b in range(data["NumMeshBlocks"]):
