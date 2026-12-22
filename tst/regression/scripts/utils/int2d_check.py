@@ -113,6 +113,7 @@ def check(basename, ext, mesh, coord, label):
     varnames = list(out._fields[3:])
     time = np.atleast_1d(out.time)
     xf = np.asarray(out.xf)
+    xv = np.asarray(out.xv)
 
     # Function to compare two arrays
     different = lambda a, b, mag: not np.allclose(a, b, rtol=_rtol, atol=_rtol*mag)
@@ -165,9 +166,12 @@ def check(basename, ext, mesh, coord, label):
             # Compare the coordinates.
             step = 2**(maxlevel - level) if nxnb > 1 else 1
             start = loc * nxnb * step
-            end = (loc + 1) * nxnb * step + 1
-            if different(xf[start:end:step], xnfb, xnlen):
-                print(f"Inconsistent coordinates: level = {level}, location = {loc}")
+            end = (loc + 1) * nxnb * step
+            if different(xf[start:end+1:step], xnfb, xnlen):
+                print(f"Inconsistent cell faces: level = {level}, location = {loc}")
+                status = False
+            if level == maxlevel and different(xv[start:end:step], xnvb, xnlen):
+                print(f"Inconsistent cell centers: level = {level}, location = {loc}")
                 status = False
 
         #for name in varnames:
