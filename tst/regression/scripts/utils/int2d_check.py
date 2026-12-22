@@ -131,6 +131,11 @@ def check(basename, ext, mesh, coord, label):
                        len(time), len(datafiles))
         return False
 
+    # Identify normal and transverse directions.
+    third = _third_axis[ext]
+    xn = f"x{third+1}"
+    xt1, xt2 = [f"x{i+1}" for i in range(3) if i != third]
+
     for n, filename in enumerate(datafiles):
         # Check the timestamp.
         data = athena_read.athdf(filename, raw=True)
