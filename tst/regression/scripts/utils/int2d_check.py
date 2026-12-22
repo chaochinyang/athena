@@ -151,6 +151,10 @@ def check(basename, ext, mesh, coord, label):
         ref = np.zeros((nvar,nbins))
         magnitude = np.zeros((nvar,nbins))
 
+        # Get the coordinates per block.
+        xnf, xt1f, xt2f = data[f"{xn}f"], data[f"{xt1}f"], data[f"{xt2}f"]
+        xnv, xt1v, xt2v = data[f"{xn}v"], data[f"{xt1}v"], data[f"{xt2}v"]
+
         #for name in varnames:
         #    got = np.atleast_2d(getattr(out, name))[n]
         #    scale = max(magnitude[name].max(), 1.0e-300)
