@@ -136,6 +136,7 @@ def check(basename, ext, mesh, coord, label):
     xn = f"x{third+1}"
     xt1, xt2 = [f"x{i+1}" for i in range(3) if i != third]
 
+    nvar = len(varnames)
     for n, filename in enumerate(datafiles):
         # Check the timestamp.
         data = athena_read.athdf(filename, raw=True)
@@ -146,6 +147,10 @@ def check(basename, ext, mesh, coord, label):
             status = False
 
         #ref, magnitude = expected_integrals(tab_files, mesh, coord, ext, xf, varnames)
+        # Allocate arrays for 2D integrations.
+        ref = np.zeros((nvar,nbins))
+        magnitude = np.zeros((nvar,nbins))
+
         #for name in varnames:
         #    got = np.atleast_2d(getattr(out, name))[n]
         #    scale = max(magnitude[name].max(), 1.0e-300)
